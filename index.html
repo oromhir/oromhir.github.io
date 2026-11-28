@@ -23,23 +23,34 @@
             margin: 0;
         }
 
+        body {
+            --page-inline-padding: clamp(1.25rem, 5vw, 4rem);
+        }
+
         .common-style {
             background-color: var(--bg-end);
             background: linear-gradient(to top left, var(--bg-end) 0%, #4970ae 20%, #5278b2 40%, #5c80b7 60%, #6587bb 80%, var(--bg-start) 100%);
+            min-height: 100vh;
             min-height: 100dvh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+            padding: 2rem 1.25rem;
+            padding: clamp(1.5rem, 5vw, 4rem) var(--page-inline-padding);
         }
 
         #main {
             width: 100%;
+            max-width: 820px;
             max-width: min(820px, 75vw);
+            height: 20rem;
+            height: clamp(20rem, 50vh, 30rem);
             display: flex;
             flex-direction: column;
+            justify-content: center;
             align-items: center;
+            flex: 0 0 auto;
         }
 
         #main > a {
@@ -54,9 +65,62 @@
             hyphens: none;
         }
 
+        #main > a {
+            view-transition-name: gospel-quote;
+        }
+
+        #main > a.is-entering {
+            animation: quote-fade-in 500ms ease both;
+        }
+
+        html[data-quote-transition="soft-glow"] #main > a.is-entering {
+            animation: quote-soft-glow-in 720ms ease-out both;
+        }
+
+        ::view-transition-old(gospel-quote) {
+            animation: quote-fade-out 500ms ease both;
+        }
+
+        ::view-transition-new(gospel-quote) {
+            animation: quote-fade-in 500ms ease both;
+        }
+
+        html[data-quote-transition="soft-glow"]::view-transition-new(gospel-quote) {
+            animation: quote-soft-glow-in 720ms ease-out both;
+        }
+
+        @keyframes quote-fade-in {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes quote-fade-out {
+            to { opacity: 0; }
+        }
+
+        @keyframes quote-soft-glow-in {
+            0% {
+                opacity: 0;
+                filter: brightness(1) drop-shadow(0 0 0 rgba(255, 231, 183, 0));
+            }
+
+            28% {
+                opacity: 1;
+                filter: brightness(1.08)
+                    drop-shadow(0 0 14px rgba(255, 231, 183, 0.48))
+                    drop-shadow(0 0 32px rgba(255, 214, 143, 0.24));
+            }
+
+            100% {
+                opacity: 1;
+                filter: brightness(1) drop-shadow(0 0 2px rgba(255, 231, 183, 0));
+            }
+        }
+
         .quote {
             text-shadow: 0 2px 4px rgba(50, 30, 0, 0.3);
             font-family: Georgia, Garamond, serif;
+            font-size: 1.65rem;
             font-size: clamp(1.2rem, 2vw + 0.65rem, 2.05rem);
             color: var(--quote-color);
         }
@@ -91,61 +155,340 @@
             letter-spacing: 0.5px;
             margin-top: 1.1rem;
         }
-    </style>
-    <script>
-        function getRandomInt(max) {
-            return Math.floor(Math.random() * max);
+
+        .controls {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: min(820px, 75vw);
+            height: 52px;
+            flex: 0 0 52px;
+            margin-top: 1rem;
+            pointer-events: none;
         }
 
-        function showVerse(commonStyleClass = 'common-style', quoteStyleClass = 'quote', footerStyleClass = 'footer') {
-            document.body.classList.add(commonStyleClass);
+        .mode-switch,
+        .icon-button {
+            position: absolute;
+            bottom: 0;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            color: var(--quote-color);
+            cursor: pointer;
+            pointer-events: auto;
+        }
 
-            const templates = document.getElementsByTagName("template");
-            const tempLength = templates.length;
-            if (!tempLength) {
+        .mode-switch {
+            left: 0;
+            bottom: 4px;
+            width: 44px;
+            height: 44px;
+            border: 0;
+            background: transparent;
+        }
+
+        .mode-switch-track {
+            display: flex;
+            align-items: center;
+            width: 36px;
+            height: 20px;
+            padding: 2px;
+            border: 1px solid rgba(236, 241, 248, 0.72);
+            border-radius: 999px;
+            background: transparent;
+        }
+
+        .mode-switch-knob {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--quote-color);
+            box-shadow: 0 1px 3px rgba(20, 34, 54, 0.22);
+            transition: transform 180ms ease;
+        }
+
+        .mode-switch[aria-checked="true"] .mode-switch-knob {
+            transform: translateX(16px);
+        }
+
+        .mode-switch:hover .mode-switch-track {
+            border-color: var(--quote-color);
+        }
+
+        .mode-switch:focus-visible .mode-switch-track {
+            outline: 2px solid var(--quote-color);
+            outline-offset: 3px;
+        }
+
+        .icon-button {
+            right: 0;
+            width: 3.25rem;
+            height: 3.25rem;
+            border: 1px solid rgba(236, 241, 248, 0.55);
+            border-radius: 50%;
+            background: transparent;
+            transition: border-color 160ms ease, transform 160ms ease;
+        }
+
+        .icon-button[hidden] {
+            display: none;
+        }
+
+        .icon-button:hover {
+            border-color: var(--quote-color);
+        }
+
+        .icon-button:active {
+            transform: scale(0.94);
+        }
+
+        .icon-button:focus-visible {
+            outline: 2px solid var(--quote-color);
+            outline-offset: 3px;
+        }
+
+        .icon-button svg {
+            width: 1.4rem;
+            height: 1.4rem;
+            fill: none;
+            stroke: currentColor;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-width: 1.7;
+        }
+
+        .mode-switch::after,
+        .icon-button::after {
+            position: absolute;
+            z-index: 1;
+            bottom: calc(100% + 0.55rem);
+            width: max-content;
+            max-width: 14rem;
+            padding: 0.4rem 0.6rem;
+            border-radius: 0.3rem;
+            background: rgba(25, 38, 58, 0.94);
+            color: #fff;
+            content: attr(data-tooltip);
+            font: 0.8rem/1.3 sans-serif;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(0.2rem);
+            transition: opacity 140ms ease, transform 140ms ease;
+        }
+
+        .mode-switch::after {
+            left: 0;
+        }
+
+        .icon-button::after {
+            right: 0;
+        }
+
+        .mode-switch:hover::after,
+        .mode-switch:focus-visible::after,
+        .icon-button:hover::after,
+        .icon-button:focus-visible::after {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 720px) {
+            .controls {
+                max-width: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #main > a,
+            .mode-switch,
+            .mode-switch::after,
+            .icon-button,
+            .icon-button::after,
+            .mode-switch .mode-switch-knob {
+                animation: none;
+                transition: none;
+            }
+
+            ::view-transition-old(gospel-quote),
+            ::view-transition-new(gospel-quote) {
+                animation: none;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quoteTemplates = Array.from(document.querySelectorAll('template[data-quote-id]'));
+            const quoteContainer = document.getElementById('main');
+            const modeToggle = document.getElementById('mode-toggle');
+            const newQuoteButton = document.getElementById('new-quote');
+            const params = new URLSearchParams(window.location.search);
+            const transitionPresets = new Set(['fade', 'soft-glow']);
+            const defaultTransition = 'soft-glow';
+            const requestedTransition = params.get('effect');
+            const quoteTransition = transitionPresets.has(requestedTransition)
+                ? requestedTransition
+                : defaultTransition;
+            const modeStorageKey = 'gospel-viewer-mode';
+            const requestedMode = params.get('mode');
+
+            function readSavedMode() {
+                try {
+                    return window.localStorage.getItem(modeStorageKey);
+                } catch (error) {
+                    console.error('Could not read the saved viewing mode.', error);
+                    return null;
+                }
+            }
+
+            let currentTemplate = null;
+            let interactiveMode = requestedMode === 'interactive'
+                ? true
+                : requestedMode === 'random'
+                    ? false
+                    : readSavedMode() === 'interactive';
+            let hasRenderedQuote = false;
+
+            if (!quoteTemplates.length || !quoteContainer || !modeToggle || !newQuoteButton) {
+                console.error('Quote viewer could not initialize: required content or controls are missing.');
                 return;
             }
 
-            const randomValue = getRandomInt(tempLength);
-            const template = templates[randomValue];
-            const anchor = document.createElement('a');
+            const quoteSection = template => template.content.querySelector('section');
+            const getQuoteId = template => template.dataset.quoteId;
+            const quoteIds = quoteTemplates.map(getQuoteId);
 
-            [...template.content.children].forEach(section => {
-                const sectionClone = section.cloneNode(true);
-                if ('wordsBy' in sectionClone.dataset) {
-                    sectionClone.classList.add(quoteStyleClass);
+            if (quoteIds.some(id => !id) || new Set(quoteIds).size !== quoteIds.length) {
+                console.error('Quote viewer could not initialize: every quote needs a unique data-quote-id.');
+                return;
+            }
+
+            function saveMode() {
+                try {
+                    window.localStorage.setItem(modeStorageKey, interactiveMode ? 'interactive' : 'random');
+                } catch (error) {
+                    console.error('Could not save the viewing mode.', error);
                 }
+            }
+
+            function findQuote(id) {
+                return quoteTemplates.find(template => getQuoteId(template) === id);
+            }
+
+            function pickRandomQuote(excludeId = '') {
+                const candidates = quoteTemplates.filter(template => getQuoteId(template) !== excludeId);
+                const choices = candidates.length ? candidates : quoteTemplates;
+                return choices[Math.floor(Math.random() * choices.length)];
+            }
+
+            function updateUrl() {
+                const protocol = window.location.protocol;
+                if (!['http:', 'https:', 'file:'].includes(protocol)) {
+                    return;
+                }
+
+                const url = new URL(window.location.href);
+                if (protocol !== 'file:') {
+                    url.searchParams.set('quote', getQuoteId(currentTemplate));
+                }
+                if (interactiveMode) {
+                    url.searchParams.set('mode', 'interactive');
+                } else if (url.searchParams.get('mode') === 'random') {
+                    url.searchParams.set('mode', 'random');
+                } else {
+                    url.searchParams.delete('mode');
+                }
+                if (transitionPresets.has(requestedTransition)) {
+                    url.searchParams.set('effect', quoteTransition);
+                } else {
+                    url.searchParams.delete('effect');
+                }
+                try {
+                    window.history.replaceState(null, '', url.href);
+                } catch (error) {
+                    console.error('Could not update the page URL.', error);
+                }
+            }
+
+            function renderQuote(template) {
+                currentTemplate = template;
+                const shouldAnimate = hasRenderedQuote
+                    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const section = quoteSection(template);
+                const sectionClone = section.cloneNode(true);
+                const anchor = document.createElement('a');
+                const book = (section.dataset.book || '').toLowerCase();
+                const chapter = section.dataset.chapter || '';
+                const verse = section.dataset.verse || '';
+                const translation = (section.dataset.translation || '').toUpperCase();
+
+                sectionClone.classList.add('quote');
                 sectionClone.querySelectorAll('footer').forEach(footer => {
-                    footer.classList.add(footerStyleClass);
+                    footer.classList.add('footer');
                 });
                 sectionClone.querySelectorAll('p').forEach(paragraph => {
                     paragraph.classList.add('quote-text');
                 });
-                anchor.appendChild(sectionClone);
-            });
-
-            const sectionClone = anchor.firstElementChild;
-            if (sectionClone) {
-                const book = (sectionClone.dataset.book || '').toLowerCase();
-                const chapter = sectionClone.dataset.chapter || '';
-                const verse = sectionClone.dataset.verse || '';
-                const translation = (sectionClone.dataset.translation || '').toUpperCase();
 
                 if (['STL', 'RUF'].includes(translation)) {
                     anchor.href = `https://szentiras.hu/biblia/${translation.toLowerCase()}/${book}/${chapter},${verse}`;
                 } else if (translation === 'EFO') {
                     anchor.href = `https://www.bible.com/hu/bible/198/${book}.${chapter}.${verse}.EFO`;
                 }
+
+                anchor.appendChild(sectionClone);
+
+                const updateQuote = () => {
+                    quoteContainer.replaceChildren(anchor);
+                    updateUrl();
+                };
+
+                if (shouldAnimate && typeof document.startViewTransition === 'function') {
+                    document.startViewTransition(updateQuote);
+                } else {
+                    if (shouldAnimate) {
+                        anchor.classList.add('is-entering');
+                    }
+                    updateQuote();
+                }
+
+                hasRenderedQuote = true;
             }
 
-            document.getElementById("main").appendChild(anchor);
-        }
+            function updateModeControls() {
+                const label = interactiveMode
+                    ? 'Visszaváltás véletlen módra'
+                    : 'Interaktív mód bekapcsolása';
+                modeToggle.setAttribute('aria-label', 'Interaktív mód');
+                modeToggle.setAttribute('aria-checked', String(interactiveMode));
+                modeToggle.dataset.tooltip = label;
+                newQuoteButton.hidden = !interactiveMode;
+            }
+
+            modeToggle.addEventListener('click', () => {
+                interactiveMode = !interactiveMode;
+                saveMode();
+                updateModeControls();
+                updateUrl();
+            });
+
+            newQuoteButton.addEventListener('click', () => {
+                renderQuote(pickRandomQuote(getQuoteId(currentTemplate)));
+            });
+
+            currentTemplate = findQuote(params.get('quote')) || pickRandomQuote();
+            document.documentElement.dataset.quoteTransition = quoteTransition;
+            document.body.classList.add('common-style');
+            saveMode();
+            updateModeControls();
+            renderQuote(currentTemplate);
+        });
     </script>
 </head>
 
-<body onload="showVerse()">
+<body>
 
-    <template>
+    <template data-quote-id="jhn-3-36-efo">
         <section data-words-by="Jeshua" data-book="jhn" data-chapter="3" data-verse="36" data-translation="EFO">
             <p>
                 <span class="brk">Aki hisz a&nbsp;Fiúban,</span>
@@ -158,7 +501,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="jhn-3-16-ruf">
         <section data-words-by="Jeshua" data-book="jhn" data-chapter="3" data-verse="16" data-translation="RUF">
             <p>
                 <span class="brk">Mert úgy&nbsp;szerette Isten a&nbsp;világot,</span>
@@ -171,7 +514,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="jhn-11-25-26-ruf-resurrection">
         <section data-words-by="Jeshua" data-book="jhn" data-chapter="11" data-verse="25-26" data-translation="RUF">
             <p>
                 <span class="brk">Én&nbsp;vagyok a&nbsp;feltámadás és&nbsp;az&nbsp;élet,</span>
@@ -182,7 +525,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="jhn-11-25-26-ruf-eternal-life">
         <section data-words-by="Jeshua" data-book="jhn" data-chapter="11" data-verse="25-26" data-translation="RUF">
             <p>
                 <span class="brk">Én&nbsp;vagyok a&nbsp;feltámadás és&nbsp;az&nbsp;élet,</span>
@@ -193,7 +536,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="1jn-5-11-12-efo">
         <section data-words-by="jn" data-book="1jn" data-chapter="5" data-verse="11-12" data-translation="EFO">
             <p>
                 <span class="brk">Isten örök&nbsp;életet adott nekünk &ndash;</span>
@@ -207,7 +550,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="mat-20-28-efo">
         <section data-words-by="Jeshua" data-book="mat" data-chapter="20" data-verse="28" data-translation="EFO">
             <p>
                 <span class="brk">[A]z&nbsp;Emberfia &hellip;&nbsp;azért jött,</span>
@@ -218,7 +561,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="luk-19-10-efo">
         <section data-words-by="Jeshua" data-book="luk" data-chapter="19" data-verse="10" data-translation="EFO">
             <p>
                 <span class="brk">Mert az&nbsp;Emberfia azért jött,</span>
@@ -229,7 +572,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="1co-15-3-5-efo">
         <section data-words-by="pal" data-book="1co" data-chapter="15" data-verse="3-5" data-translation="EFO">
             <p>
                 <span class="brk">Krisztus a&nbsp;bűneinkért halt meg &hellip;,</span>
@@ -242,7 +585,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="act-4-12-efo">
         <section data-words-by="pt" data-book="act" data-chapter="4" data-verse="12" data-translation="EFO">
             <p>
                 <span class="brk">Mert nincs senki másban üdvösség,</span>
@@ -254,7 +597,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="1ti-1-15-efo">
         <section data-words-by="pal" data-book="1ti" data-chapter="1" data-verse="15" data-translation="EFO">
             <p>
                 <span class="brk">Bárcsak mindenki felismerné és&nbsp;elfogadná,</span>
@@ -265,7 +608,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="1jn-4-9-efo">
         <section data-words-by="jn" data-book="1jn" data-chapter="4" data-verse="9" data-translation="EFO">
             <p>
                 <span class="brk">Isten pedig úgy&nbsp;mutatta meg nekünk,</span>
@@ -277,7 +620,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="1jn-4-9-10-efo">
         <section data-words-by="jn" data-book="1jn" data-chapter="4" data-verse="9-10" data-translation="EFO">
             <p>
                 <span class="brk">Isten pedig úgy&nbsp;mutatta meg nekünk,</span>
@@ -289,7 +632,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="act-10-43-efo">
         <section data-words-by="lk" data-book="act" data-chapter="10" data-verse="43" data-translation="EFO">
             <p>
                 <span class="brk">[A]kik hisznek Jézusban,</span>
@@ -299,7 +642,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="isa-53-5-6-efo">
         <section data-words-by="jesaja" data-book="isa" data-chapter="53" data-verse="5-6" data-translation="EFO">
             <p>
                 <span class="brk">Bizony, bűneinkért kapott sebeket,</span>
@@ -311,7 +654,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="1pe-3-18-efo">
         <section data-words-by="pt" data-book="1pe" data-chapter="3" data-verse="18" data-translation="EFO">
             <p>
                 <span class="brk">[M]aga Krisztus &hellip;&nbsp;meghalt &hellip;&nbsp;a&nbsp;bűnök&nbsp;miatt.</span>
@@ -322,7 +665,7 @@
         </section>
     </template>
 
-    <template>
+    <template data-quote-id="rom-5-8-efo">
         <section data-words-by="pal" data-book="rom" data-chapter="5" data-verse="8" data-translation="EFO">
             <p>
                 <span class="brk">Isten azonban azzal mutatta meg,</span>
@@ -333,8 +676,21 @@
         </section>
     </template>
 
-    <article id="main">
-    </article>
+    <main id="main" aria-live="polite" aria-atomic="true"></main>
+    <div class="controls" role="group" aria-label="Idézet vezérlők">
+        <button id="mode-toggle" class="mode-switch" type="button" role="switch" aria-label="Interaktív mód"
+            aria-checked="false" data-tooltip="Interaktív mód bekapcsolása">
+            <span class="mode-switch-track" aria-hidden="true">
+                <span class="mode-switch-knob"></span>
+            </span>
+        </button>
+        <button id="new-quote" class="icon-button" type="button" aria-label="Új véletlen idézet"
+            data-tooltip="Új idézet" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
+            </svg>
+        </button>
+    </div>
 
 </body>
 
