@@ -274,7 +274,6 @@
             opacity: 0;
             pointer-events: none;
             transform: translateY(0.2rem);
-            transition: opacity 140ms ease, transform 140ms ease;
         }
 
         .mode-switch::after {
@@ -289,8 +288,30 @@
         .mode-switch:focus-visible::after,
         .icon-button:hover::after,
         .icon-button:focus-visible::after {
-            opacity: 1;
-            transform: translateY(0);
+            animation: tooltip-peek 900ms ease 100ms both;
+        }
+
+        @keyframes tooltip-peek {
+            0%, 12% {
+                opacity: 0;
+                transform: translateY(0.2rem);
+            }
+
+            24%, 76% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-0.1rem);
+            }
+        }
+
+        @keyframes tooltip-peek-reduced {
+            0%, 12% { opacity: 0; }
+            24%, 76% { opacity: 1; }
+            100% { opacity: 0; }
         }
 
         @media (max-width: 720px) {
@@ -306,13 +327,25 @@
             .icon-button,
             .icon-button::after,
             .mode-switch .mode-switch-knob {
-                animation: none;
                 transition: none;
+            }
+
+            .mode-switch,
+            .icon-button {
+                animation: none;
             }
 
             ::view-transition-old(gospel-quote),
             ::view-transition-new(gospel-quote) {
                 animation: none;
+            }
+
+            .mode-switch:hover::after,
+            .mode-switch:focus-visible::after,
+            .icon-button:hover::after,
+            .icon-button:focus-visible::after {
+                animation: tooltip-peek-reduced 900ms steps(1, end) 100ms both;
+                transform: none;
             }
         }
     </style>
@@ -381,15 +414,17 @@
                 return choices[Math.floor(Math.random() * choices.length)];
             }
 
-            function updateUrl() {
+            function updateUrl(preserveSharedQuote = false) {
                 const protocol = window.location.protocol;
                 if (!['http:', 'https:', 'file:'].includes(protocol)) {
                     return;
                 }
 
                 const url = new URL(window.location.href);
-                if (protocol !== 'file:') {
+                if (interactiveMode && protocol !== 'file:') {
                     url.searchParams.set('quote', getQuoteId(currentTemplate));
+                } else if (!preserveSharedQuote) {
+                    url.searchParams.delete('quote');
                 }
                 if (interactiveMode) {
                     url.searchParams.set('mode', 'interactive');
@@ -410,7 +445,7 @@
                 }
             }
 
-            function renderQuote(template) {
+            function renderQuote(template, preserveSharedQuote = false) {
                 currentTemplate = template;
                 const shouldAnimate = hasRenderedQuote
                     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -440,7 +475,7 @@
 
                 const updateQuote = () => {
                     quoteContainer.replaceChildren(anchor);
-                    updateUrl();
+                    updateUrl(preserveSharedQuote);
                 };
 
                 if (shouldAnimate && typeof document.startViewTransition === 'function') {
@@ -476,12 +511,13 @@
                 renderQuote(pickRandomQuote(getQuoteId(currentTemplate)));
             });
 
-            currentTemplate = findQuote(params.get('quote')) || pickRandomQuote();
+            const sharedQuote = findQuote(params.get('quote'));
+            currentTemplate = sharedQuote || pickRandomQuote();
             document.documentElement.dataset.quoteTransition = quoteTransition;
             document.body.classList.add('common-style');
             saveMode();
             updateModeControls();
-            renderQuote(currentTemplate);
+            renderQuote(currentTemplate, Boolean(sharedQuote));
         });
     </script>
 </head>
