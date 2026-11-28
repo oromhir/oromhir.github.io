@@ -9,85 +9,88 @@
     <title lang="hu">Evangélium</title>
     <style>
         :root {
-            --background-color: rgb(119, 56, 25);
-            --quote-color: rgb(248, 214, 184);
-            --footer-color: rgb(248, 214, 184);
-
-            --background-color: #737c36;
-            --quote-color: #e5f580;
-            --footer-color: #D4DE95;
-
-            --background-color: #606f9f;
-            --background-color: #4C6A92;
-            --background-color: #3F69AA;
+            --bg-start: #6f8ebf;
+            --bg-end: #3F69AA;
             --quote-color: #ecf1f8;
-            --footer-color: #FF5722;
-            --footer-color: #ff9900;
-            --footer-color: #FFEB3B;
-            --footer-color: #00C853;
-            --footer-color: #ffeee9;
-            /* red */
-            --footer-color: #fffbd8;
-            /* yellow */
-            --footer-color: #f2fcf6;
-            /* green */
             --footer-color: #d9e3f2;
         }
 
-        #main {
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: stretch;
-            margin-top: 25vh; /* %, vh, em */            
+        * {
+            box-sizing: border-box;
         }
 
-        #main>a {
-            line-height: 1.6;
-            word-break: normal;
-            overflow-wrap: break-word;
-            hyphens: none;
-            text-align: center;
+        body {
+            margin: 0;
         }
 
         .common-style {
-            background-color: var(--background-color);
-            background: linear-gradient(to top left, var(--background-color) 0%, #4970ae 20%, #5278b2 40%, #5c80b7 60%, #6587bb 80%, #6f8ebf 100%);
-            min-height: 100vh;
+            background-color: var(--bg-end);
+            background: linear-gradient(to top left, var(--bg-end) 0%, #4970ae 20%, #5278b2 40%, #5c80b7 60%, #6587bb 80%, var(--bg-start) 100%);
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 5vw, 4rem);
+        }
+
+        #main {
+            width: 100%;
+            max-width: min(820px, 75vw);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #main > a {
+            display: block;
+            width: 100%;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            line-height: 1.55;
+            word-break: normal;
+            overflow-wrap: break-word;
+            hyphens: none;
         }
 
         .quote {
             text-shadow: 0 2px 4px rgba(50, 30, 0, 0.3);
             font-family: Georgia, Garamond, serif;
-            font-size: x-large;
+            font-size: clamp(1.2rem, 2vw + 0.65rem, 2.05rem);
             color: var(--quote-color);
         }
 
-        .quote-paragraph {
+        .quote-text {
             margin: 0;
             padding: 0;
+        }
+
+        .brk {
+            display: inline;
+        }
+
+        @media (max-width: 720px) {
+            #main {
+                max-width: 100%;
+            }
+
+            .brk {
+                display: block;
+            }
         }
 
         .footer {
             font-family: Garamond, serif;
             font-style: italic;
             font-variant: small-caps;
-            font-size: 0.55em;
+            font-size: clamp(0.9rem, 1vw + 0.55rem, 1.15rem);
+            line-height: 1.4;
             color: var(--footer-color);
             text-align: center;
             letter-spacing: 0.5px;
-            margin-top: 0.3em;
+            margin-top: 1.1rem;
         }
-
-        br.mob {
-          display: none;
-        }
-        
-        @media (max-width: 600px) {
-            br.mob {
-              display: block;
-            }
-        }        
     </style>
     <script>
         function getRandomInt(max) {
@@ -97,158 +100,236 @@
         function showVerse(commonStyleClass = 'common-style', quoteStyleClass = 'quote', footerStyleClass = 'footer') {
             document.body.classList.add(commonStyleClass);
 
-            let tempLength = document.getElementsByTagName("template").length;
+            const templates = document.getElementsByTagName("template");
+            const tempLength = templates.length;
+            if (!tempLength) {
+                return;
+            }
 
-            let randomValue = getRandomInt(tempLength);
-            let template = document.getElementsByTagName("template")[randomValue];
+            const randomValue = getRandomInt(tempLength);
+            const template = templates[randomValue];
             const anchor = document.createElement('a');
+
             [...template.content.children].forEach(section => {
                 const sectionClone = section.cloneNode(true);
                 if ('wordsBy' in sectionClone.dataset) {
                     sectionClone.classList.add(quoteStyleClass);
                 }
-                sectionClone.querySelectorAll('footer').forEach(footer => { footer.classList.add(footerStyleClass) });
-                sectionClone.querySelectorAll('p').forEach(paragraph => { paragraph.classList.add('quote-paragraph') });                
+                sectionClone.querySelectorAll('footer').forEach(footer => {
+                    footer.classList.add(footerStyleClass);
+                });
+                sectionClone.querySelectorAll('p').forEach(paragraph => {
+                    paragraph.classList.add('quote-text');
+                });
                 anchor.appendChild(sectionClone);
             });
 
             const sectionClone = anchor.firstElementChild;
-            const book = sectionClone.dataset.book;
-            const chapter = sectionClone.dataset.chapter;
-            const verse = sectionClone.dataset.verse;
-            const translation = sectionClone.dataset.translation;
-            if (['STL', 'RUF'].includes(translation)) {
-                anchor.href = `https://szentiras.hu/biblia/${translation.toLowerCase()}/${book}/${chapter},${verse}`;
-            } else if (translation == 'EFO') {
-                anchor.href = `https://www.bible.com/hu/bible/198/${book}.${chapter}.${verse}.EFO`;
-            }
-            anchor.style = 'color: inherit; text-decoration: none;';
-            document.getElementById("main").appendChild(anchor);
-        }    
-    </script>
+            if (sectionClone) {
+                const book = (sectionClone.dataset.book || '').toLowerCase();
+                const chapter = sectionClone.dataset.chapter || '';
+                const verse = sectionClone.dataset.verse || '';
+                const translation = (sectionClone.dataset.translation || '').toUpperCase();
 
+                if (['STL', 'RUF'].includes(translation)) {
+                    anchor.href = `https://szentiras.hu/biblia/${translation.toLowerCase()}/${book}/${chapter},${verse}`;
+                } else if (translation === 'EFO') {
+                    anchor.href = `https://www.bible.com/hu/bible/198/${book}.${chapter}.${verse}.EFO`;
+                }
+            }
+
+            document.getElementById("main").appendChild(anchor);
+        }
+    </script>
 </head>
 
 <body onload="showVerse()">
 
     <template>
         <section data-words-by="Jeshua" data-book="jhn" data-chapter="3" data-verse="36" data-translation="EFO">
-            <p>Aki hisz a Fiúban, annak <br class='mob'>örök élete van. Aki viszont</p>
-            <p>nem engedelmeskedik a Fiúnak, <br class='mob'>az sohasem látja meg az örök életet,</p>
-            <p>hanem Isten haragja alatt marad.</p>             
-            <footer>— A legnagyobbnak mondott próféta szavai Jézus Krisztusról</footer>
-        </section>
-    </template>
-    
-    <template>
-        <section data-words-by="Jeshua" data-book="jhn" data-chapter="3" data-verse="16" data-translation="RUF">
-            <p>Mert úgy szerette Isten a világot, <br class='mob'>hogy egyszülött Fiát adta,</p>
-            <p>hogy aki hisz őbenne, el ne vesszen, hanem örök élete legyen.</p>
-            <footer>— Jézus Krisztusnak, Isten Fiának a szavai</footer>
+            <p>
+                <span class="brk">Aki hisz a&nbsp;Fiúban,</span>
+                <span class="brk">annak örök&nbsp;élete van.</span>
+                <span class="brk">Aki viszont nem&nbsp;engedelmeskedik a&nbsp;Fiúnak,</span>
+                <span class="brk">az&nbsp;sohasem látja&nbsp;meg az&nbsp;örök&nbsp;életet,</span>
+                <span class="brk">hanem Isten haragja alatt&nbsp;marad.</span>
+            </p>
+            <footer>— A&nbsp;legnagyobbnak mondott próféta szavai Jézus&nbsp;Krisztusról</footer>
         </section>
     </template>
 
     <template>
-        <section data-words-by="Jeshua" data-book="JHN" data-chapter="11" data-verse="25-26" data-translation="RUF">
-            <p>Én vagyok a feltámadás és az élet, <br class='mob'>aki hisz énbennem,</p>
-            <p>ha meghal is, él&hellip;</p>
-            <footer>— Jézus Krisztusnak a szavai</footer>
+        <section data-words-by="Jeshua" data-book="jhn" data-chapter="3" data-verse="16" data-translation="RUF">
+            <p>
+                <span class="brk">Mert úgy&nbsp;szerette Isten a&nbsp;világot,</span>
+                <span class="brk">hogy egyszülött Fiát adta,</span>
+                <span class="brk">hogy aki hisz őbenne,</span>
+                <span class="brk">el&nbsp;ne vesszen,</span>
+                <span class="brk">hanem örök&nbsp;élete legyen.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztusnak, Isten&nbsp;Fiának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
-        <section data-words-by="Jeshua" data-book="JHN" data-chapter="11" data-verse="25-26" data-translation="RUF">
-            <p>Én vagyok a feltámadás és az élet, <br class='mob'>aki hisz énbennem,</p>
-            <p>&hellip; az nem hal meg soha.</p>
-            <footer>— Jézus Krisztusnak a szavai</footer>
+        <section data-words-by="Jeshua" data-book="jhn" data-chapter="11" data-verse="25-26" data-translation="RUF">
+            <p>
+                <span class="brk">Én&nbsp;vagyok a&nbsp;feltámadás és&nbsp;az&nbsp;élet,</span>
+                <span class="brk">aki hisz énbennem,</span>
+                <span class="brk">ha meghal is, él&hellip;</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztusnak a&nbsp;szavai</footer>
         </section>
     </template>
+
+    <template>
+        <section data-words-by="Jeshua" data-book="jhn" data-chapter="11" data-verse="25-26" data-translation="RUF">
+            <p>
+                <span class="brk">Én&nbsp;vagyok a&nbsp;feltámadás és&nbsp;az&nbsp;élet,</span>
+                <span class="brk">aki hisz énbennem,</span>
+                <span class="brk">&hellip;&nbsp;az&nbsp;nem&nbsp;hal meg soha.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztusnak a&nbsp;szavai</footer>
+        </section>
+    </template>
+
     <template>
         <section data-words-by="jn" data-book="1jn" data-chapter="5" data-verse="11-12" data-translation="EFO">
-            <p>Isten örök életet adott nekünk -</p>
-            <p>és ez az élet Isten Fiában [Jézus&nbsp;Krisztusban] van.</p>
-            <p>[A]kiben él a Fiú, annak örök élete van.</p>
-            <p>Akiben viszont nem él az Isten Fia, <br class='mob'>annak nincs örök élete.</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">Isten örök&nbsp;életet adott nekünk &ndash;</span>
+                <span class="brk">és&nbsp;ez&nbsp;az&nbsp;élet Isten&nbsp;Fiában [Jézus&nbsp;Krisztusban] van.</span>
+                <span class="brk">[A]kiben él a&nbsp;Fiú,</span>
+                <span class="brk">annak örök&nbsp;élete van.</span>
+                <span class="brk">Akiben viszont nem&nbsp;él az&nbsp;Isten&nbsp;Fia,</span>
+                <span class="brk">annak nincs örök&nbsp;élete.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="Jeshua" data-book="mat" data-chapter="20" data-verse="28" data-translation="EFO">
-            <p>[A]z Emberfia &hellip; azért jött, hogy &hellip; <br class='mob'>ő [az&nbsp;emberek&nbsp;felé] szolgáljon,</p>
-            <p>és életét adja váltságul sokakért.</p>
-            <footer>— Jézus Krisztusnak a szavai önmagáról</footer>
+            <p>
+                <span class="brk">[A]z&nbsp;Emberfia &hellip;&nbsp;azért jött,</span>
+                <span class="brk">hogy &hellip;&nbsp;ő [az&nbsp;emberek&nbsp;felé] szolgáljon,</span>
+                <span class="brk">és&nbsp;életét adja váltságul sokakért.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztusnak a&nbsp;szavai önmagáról</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="Jeshua" data-book="luk" data-chapter="19" data-verse="10" data-translation="EFO">
-            <p>Mert az Emberfia azért jött,</p>
-            <p>hogy megkeresse az elveszetteket, <br class='mob'>és megmentse őket.</p>
-            <footer>— Jézus Krisztusnak a szavai önmagáról</footer>
+            <p>
+                <span class="brk">Mert az&nbsp;Emberfia azért jött,</span>
+                <span class="brk">hogy megkeresse az&nbsp;elveszetteket,</span>
+                <span class="brk">és&nbsp;megmentse őket.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztusnak a&nbsp;szavai önmagáról</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="pal" data-book="1co" data-chapter="15" data-verse="3-5" data-translation="EFO">
-            <p>Krisztus a bűneinkért halt meg &hellip;,</p>
-            <p>azután eltemették, <br class='mob'>de a harmadik&nbsp;napon&nbsp;feltámadt,</p>
-            <p>és &hellip; a feltámadása után <br class='mob'>láthatóan megjelent [sokaknak].</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">Krisztus a&nbsp;bűneinkért halt meg &hellip;,</span>
+                <span class="brk">azután eltemették,</span>
+                <span class="brk">de&nbsp;a&nbsp;harmadik&nbsp;napon&nbsp;feltámadt,</span>
+                <span class="brk">és &hellip;&nbsp;a&nbsp;feltámadása után</span>
+                <span class="brk">láthatóan megjelent [sokaknak].</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="pt" data-book="act" data-chapter="4" data-verse="12" data-translation="EFO">
-            <p>Mert nincs senki másban üdvösség,</p>
-            <p>egyedül csak Jézusban! <br class='mob'>Az ő neve az egyetlen a világon,</p>
-            <p>amely által az emberek <br class='mob'>üdvösségre juthatnak!</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">Mert nincs senki másban üdvösség,</span>
+                <span class="brk">egyedül csak Jézusban!</span>
+                <span class="brk">Az&nbsp;ő&nbsp;neve az&nbsp;egyetlen a&nbsp;világon,</span>
+                <span class="brk">amely által az&nbsp;emberek üdvösségre juthatnak!</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
-        <section data-words-by="pal" data-book="1Ti" data-chapter="1" data-verse="15" data-translation="EFO">
-            <p>Bárcsak mindenki felismerné és elfogadná,</p>
-            <p>hogy Krisztus Jézus azért jött a világra, hogy a bűnösöket megmentse!</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+        <section data-words-by="pal" data-book="1ti" data-chapter="1" data-verse="15" data-translation="EFO">
+            <p>
+                <span class="brk">Bárcsak mindenki felismerné és&nbsp;elfogadná,</span>
+                <span class="brk">hogy Krisztus&nbsp;Jézus azért jött a&nbsp;világra,</span>
+                <span class="brk">hogy a&nbsp;bűnösöket megmentse!</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="jn" data-book="1jn" data-chapter="4" data-verse="9" data-translation="EFO">
-            <p>Isten pedig úgy mutatta meg nekünk, mennyire szeret bennünket,</p>
-            <p>hogy elküldte a Földre az egyetlen Fiát [Jézus&nbsp;Krisztust],</p>
-            <p>hogy rajta keresztül örök életet kapjunk.</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">Isten pedig úgy&nbsp;mutatta meg nekünk,</span>
+                <span class="brk">mennyire szeret bennünket,</span>
+                <span class="brk">hogy elküldte a&nbsp;Földre az&nbsp;egyetlen Fiát [Jézus&nbsp;Krisztust],</span>
+                <span class="brk">hogy rajta keresztül örök&nbsp;életet kapjunk.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="jn" data-book="1jn" data-chapter="4" data-verse="9-10" data-translation="EFO">
-            <p>Isten pedig úgy mutatta meg nekünk, mennyire szeret bennünket,</p>
-            <p>&hellip; hogy a saját Fiát [Jézus&nbsp;Krisztust] <br class='mob'>küldte a Földre azért,</p>
-            <p>hogy engesztelő áldozat legyen <br class='mob'>a bűneinkért.</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">Isten pedig úgy&nbsp;mutatta meg nekünk,</span>
+                <span class="brk">mennyire szeret bennünket,</span>
+                <span class="brk">&hellip;&nbsp;hogy a&nbsp;saját Fiát [Jézus&nbsp;Krisztust] küldte a&nbsp;Földre azért,</span>
+                <span class="brk">hogy engesztelő áldozat legyen a&nbsp;bűneinkért.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="lk" data-book="act" data-chapter="10" data-verse="43" data-translation="EFO">
-            <p>[A]kik hisznek Jézusban, azoknak <br class='mob'>Isten megbocsátja a bűneit.</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">[A]kik hisznek Jézusban,</span>
+                <span class="brk">azoknak Isten megbocsátja a&nbsp;bűneit.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="jesaja" data-book="isa" data-chapter="53" data-verse="5-6" data-translation="EFO">
-            <p>Bizony, bűneinkért kapott sebeket, vétkeinkért törték össze őt!</p>
-            <p>Békességünk büntetését ő fizette meg, <br class='mob'>és sebei árán gyógyultunk meg.</p>
-            <footer>— Messiási prófécia Jézus Krisztusról Kr. e. 540 körüli időből</footer>
+            <p>
+                <span class="brk">Bizony, bűneinkért kapott sebeket,</span>
+                <span class="brk">vétkeinkért törték össze őt!</span>
+                <span class="brk">Békességünk büntetését ő&nbsp;fizette meg,</span>
+                <span class="brk">és&nbsp;sebei árán gyógyultunk&nbsp;meg.</span>
+            </p>
+            <footer>— Messiási prófécia Jézus&nbsp;Krisztusról Kr.&nbsp;e.&nbsp;540 körüli időből</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="pt" data-book="1pe" data-chapter="3" data-verse="18" data-translation="EFO">
-            <p>[M]aga Krisztus &hellip; meghalt &hellip; <br class='mob'>a bűnök&nbsp;miatt.</p>
-            <p>Az Ártatlan halt meg a bűnösökért, <br class='mob'>hogy Istenhez vezessen benneteket.</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">[M]aga Krisztus &hellip;&nbsp;meghalt &hellip;&nbsp;a&nbsp;bűnök&nbsp;miatt.</span>
+                <span class="brk">Az&nbsp;Ártatlan halt meg a&nbsp;bűnösökért,</span>
+                <span class="brk">hogy Istenhez vezessen benneteket.</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
+
     <template>
         <section data-words-by="pal" data-book="rom" data-chapter="5" data-verse="8" data-translation="EFO">
-            <p>Isten azonban azzal mutatta meg,</p>
-            <p>mennyire szeret bennünket, <br class='mob'>hogy Krisztus &hellip; meghalt értünk&hellip;</p>
-            <footer>— Jézus Krisztus egyik tanítványának a szavai</footer>
+            <p>
+                <span class="brk">Isten azonban azzal mutatta meg,</span>
+                <span class="brk">mennyire szeret bennünket,</span>
+                <span class="brk">hogy Krisztus &hellip;&nbsp;meghalt értünk&hellip;</span>
+            </p>
+            <footer>— Jézus&nbsp;Krisztus egyik tanítványának a&nbsp;szavai</footer>
         </section>
     </template>
 
