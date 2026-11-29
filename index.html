@@ -41,18 +41,13 @@
         }
 
         .quote-stage {
-            position: relative;
             width: 100%;
             max-width: min(820px, 75vw);
-            height: 20rem;
-            height: clamp(20rem, 50vh, 30rem);
             flex: 0 0 auto;
         }
 
         #main {
             width: 100%;
-            height: 100%;
-            padding-top: 3rem;
             display: flex;
             flex-direction: column;
             justify-content: center;
@@ -167,111 +162,51 @@
         }
 
         .controls {
-            position: relative;
-            z-index: 2;
             width: 100%;
-            max-width: min(820px, 75vw);
-            height: 52px;
-            flex: 0 0 52px;
-            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            margin-top: 0.5rem;
             pointer-events: none;
         }
 
-        .mode-switch,
         .icon-button {
-            position: absolute;
-            bottom: 0;
             display: grid;
             place-items: center;
             padding: 0;
             color: var(--quote-color);
             cursor: pointer;
-            pointer-events: auto;
-        }
-
-        .mode-switch {
-            top: 0;
-            left: 50%;
-            bottom: auto;
-            z-index: 3;
-            width: 44px;
-            height: 44px;
+            position: relative;
+            width: 2rem;
+            height: 2rem;
             border: 0;
             background: transparent;
             opacity: 0;
             pointer-events: none;
-            transform: translateX(-50%);
-            transition: opacity 160ms ease;
+            transform: scale(0.9);
+            transition: opacity 160ms ease, transform 160ms ease;
         }
 
-        .quote-stage:hover .mode-switch,
-        .mode-switch:focus-visible {
+        .quote-stage:hover .icon-button,
+        .icon-button:focus-visible {
             opacity: 1;
             pointer-events: auto;
         }
 
-        @media (hover: none) {
-            .mode-switch {
-                opacity: 1;
-                pointer-events: auto;
-            }
-        }
-
-        .mode-switch-track {
-            display: flex;
-            align-items: center;
-            width: 36px;
-            height: 20px;
-            padding: 2px;
-            border: 1px solid rgba(236, 241, 248, 0.72);
-            border-radius: 999px;
-            background: transparent;
-        }
-
-        .mode-switch-knob {
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--quote-color);
-            box-shadow: 0 1px 3px rgba(20, 34, 54, 0.22);
-            transition: transform 180ms ease;
-        }
-
-        .mode-switch[aria-checked="true"] .mode-switch-knob {
-            transform: translateX(16px);
-        }
-
-        .mode-switch:hover .mode-switch-track {
-            border-color: var(--quote-color);
-        }
-
-        .mode-switch:focus-visible .mode-switch-track {
-            outline: 2px solid var(--quote-color);
-            outline-offset: 3px;
-        }
-
-        .icon-button {
-            left: 50%;
-            right: auto;
-            width: 3.25rem;
-            height: 3.25rem;
+        .icon-button::before {
+            position: absolute;
+            inset: 0;
             border: 1px solid rgba(236, 241, 248, 0.55);
             border-radius: 50%;
-            background: transparent;
-            transform: translateX(-50%);
-            transition: border-color 160ms ease, transform 160ms ease;
+            content: "";
+            pointer-events: none;
         }
 
-        .icon-button[hidden] {
-            display: none;
-        }
-
-        .icon-button:hover {
+        .icon-button:hover::before {
             border-color: var(--quote-color);
         }
 
         .icon-button:active {
-            transform: translateX(-50%) scale(0.94);
+            transform: scale(0.94);
         }
 
         .icon-button:focus-visible {
@@ -280,8 +215,8 @@
         }
 
         .icon-button svg {
-            width: 1.4rem;
-            height: 1.4rem;
+            width: 0.8rem;
+            height: 0.8rem;
             fill: none;
             stroke: currentColor;
             stroke-linecap: round;
@@ -289,7 +224,6 @@
             stroke-width: 1.7;
         }
 
-        .mode-switch::after,
         .icon-button::after {
             position: absolute;
             z-index: 1;
@@ -307,20 +241,9 @@
             transform: translateY(0.2rem);
         }
 
-        .mode-switch::after {
-            left: 50%;
-            transform: translate(-50%, 0.2rem);
-        }
-
         .icon-button::after {
             left: 50%;
-            right: auto;
             transform: translate(-50%, 0.2rem);
-        }
-
-        .mode-switch:hover::after,
-        .mode-switch:focus-visible::after {
-            animation: mode-tooltip-peek 900ms ease 100ms both;
         }
 
         .icon-button:hover::after,
@@ -328,20 +251,17 @@
             animation: icon-tooltip-peek 900ms ease 100ms both;
         }
 
-        @keyframes mode-tooltip-peek {
-            0%, 12% {
-                opacity: 0;
-                transform: translate(-50%, 0.2rem);
-            }
-
-            24%, 76% {
+        @media (hover: none), (pointer: coarse), (any-pointer: coarse) {
+            .icon-button {
+                width: 2.75rem;
+                height: 2.75rem;
                 opacity: 1;
-                transform: translate(-50%, 0);
+                pointer-events: auto;
+                transform: none;
             }
 
-            100% {
-                opacity: 0;
-                transform: translate(-50%, -0.1rem);
+            .icon-button::before {
+                inset: 0.375rem;
             }
         }
 
@@ -362,23 +282,13 @@
             }
         }
 
-        @media (max-width: 720px) {
-            .controls {
-                max-width: none;
-            }
-        }
-
         @media (prefers-reduced-motion: reduce) {
             #main > a,
-            .mode-switch,
-            .mode-switch::after,
             .icon-button,
-            .icon-button::after,
-            .mode-switch .mode-switch-knob {
+            .icon-button::after {
                 transition: none;
             }
 
-            .mode-switch,
             .icon-button {
                 animation: none;
             }
@@ -388,23 +298,11 @@
                 animation: none;
             }
 
-            .mode-switch:hover::after,
-            .mode-switch:focus-visible::after {
-                animation: mode-tooltip-peek-reduced 900ms steps(1, end) 100ms both;
-                transform: translateX(-50%);
-            }
-
             .icon-button:hover::after,
             .icon-button:focus-visible::after {
                 animation: icon-tooltip-peek-reduced 900ms steps(1, end) 100ms both;
                 transform: translateX(-50%);
             }
-        }
-
-        @keyframes mode-tooltip-peek-reduced {
-            0%, 12% { opacity: 0; }
-            24%, 76% { opacity: 1; }
-            100% { opacity: 0; }
         }
 
         @keyframes icon-tooltip-peek-reduced {
@@ -417,7 +315,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             const quoteTemplates = Array.from(document.querySelectorAll('template[data-quote-id]'));
             const quoteContainer = document.getElementById('main');
-            const modeToggle = document.getElementById('mode-toggle');
             const newQuoteButton = document.getElementById('new-quote');
             const params = new URLSearchParams(window.location.search);
             const transitionPresets = new Set(['fade', 'soft-glow']);
@@ -426,27 +323,11 @@
             const quoteTransition = transitionPresets.has(requestedTransition)
                 ? requestedTransition
                 : defaultTransition;
-            const modeStorageKey = 'gospel-viewer-mode';
-            const requestedMode = params.get('mode');
-
-            function readSavedMode() {
-                try {
-                    return window.localStorage.getItem(modeStorageKey);
-                } catch (error) {
-                    console.error('Could not read the saved viewing mode.', error);
-                    return null;
-                }
-            }
 
             let currentTemplate = null;
-            let interactiveMode = requestedMode === 'interactive'
-                ? true
-                : requestedMode === 'random'
-                    ? false
-                    : readSavedMode() === 'interactive';
             let hasRenderedQuote = false;
 
-            if (!quoteTemplates.length || !quoteContainer || !modeToggle || !newQuoteButton) {
+            if (!quoteTemplates.length || !quoteContainer || !newQuoteButton) {
                 console.error('Quote viewer could not initialize: required content or controls are missing.');
                 return;
             }
@@ -458,14 +339,6 @@
             if (quoteIds.some(id => !id) || new Set(quoteIds).size !== quoteIds.length) {
                 console.error('Quote viewer could not initialize: every quote needs a unique data-quote-id.');
                 return;
-            }
-
-            function saveMode() {
-                try {
-                    window.localStorage.setItem(modeStorageKey, interactiveMode ? 'interactive' : 'random');
-                } catch (error) {
-                    console.error('Could not save the viewing mode.', error);
-                }
             }
 
             function findQuote(id) {
@@ -485,18 +358,10 @@
                 }
 
                 const url = new URL(window.location.href);
-                if (interactiveMode && protocol !== 'file:') {
-                    url.searchParams.set('quote', getQuoteId(currentTemplate));
-                } else if (!preserveSharedQuote) {
+                if (!preserveSharedQuote) {
                     url.searchParams.delete('quote');
                 }
-                if (interactiveMode) {
-                    url.searchParams.set('mode', 'interactive');
-                } else if (url.searchParams.get('mode') === 'random') {
-                    url.searchParams.set('mode', 'random');
-                } else {
-                    url.searchParams.delete('mode');
-                }
+                url.searchParams.delete('mode');
                 if (transitionPresets.has(requestedTransition)) {
                     url.searchParams.set('effect', quoteTransition);
                 } else {
@@ -554,23 +419,6 @@
                 hasRenderedQuote = true;
             }
 
-            function updateModeControls() {
-                const label = interactiveMode
-                    ? 'Visszaváltás véletlen módra'
-                    : 'Interaktív mód bekapcsolása';
-                modeToggle.setAttribute('aria-label', 'Interaktív mód');
-                modeToggle.setAttribute('aria-checked', String(interactiveMode));
-                modeToggle.dataset.tooltip = label;
-                newQuoteButton.hidden = !interactiveMode;
-            }
-
-            modeToggle.addEventListener('click', () => {
-                interactiveMode = !interactiveMode;
-                saveMode();
-                updateModeControls();
-                updateUrl();
-            });
-
             newQuoteButton.addEventListener('click', () => {
                 renderQuote(pickRandomQuote(getQuoteId(currentTemplate)));
             });
@@ -579,8 +427,6 @@
             currentTemplate = sharedQuote || pickRandomQuote();
             document.documentElement.dataset.quoteTransition = quoteTransition;
             document.body.classList.add('common-style');
-            saveMode();
-            updateModeControls();
             renderQuote(currentTemplate, Boolean(sharedQuote));
         });
     </script>
@@ -777,21 +623,15 @@
     </template>
 
     <div class="quote-stage">
-        <button id="mode-toggle" class="mode-switch" type="button" role="switch" aria-label="Interaktív mód"
-            aria-checked="false" data-tooltip="Interaktív mód bekapcsolása">
-            <span class="mode-switch-track" aria-hidden="true">
-                <span class="mode-switch-knob"></span>
-            </span>
-        </button>
         <main id="main" aria-live="polite" aria-atomic="true"></main>
-    </div>
-    <div class="controls" role="group" aria-label="Idézet vezérlők">
-        <button id="new-quote" class="icon-button" type="button" aria-label="Új véletlen idézet"
-            data-tooltip="Új idézet" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
-            </svg>
-        </button>
+        <div class="controls" role="group" aria-label="Idézet vezérlők">
+            <button id="new-quote" class="icon-button" type="button" aria-label="Új véletlen idézet"
+                data-tooltip="Új idézet">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
+                </svg>
+            </button>
+        </div>
     </div>
 
 </body>
