@@ -265,6 +265,12 @@
             }
         }
 
+        .quote-stage.is-transitioning .icon-button {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
         @keyframes icon-tooltip-peek {
             0%, 12% {
                 opacity: 0;
@@ -315,6 +321,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             const quoteTemplates = Array.from(document.querySelectorAll('template[data-quote-id]'));
             const quoteContainer = document.getElementById('main');
+            const quoteStage = quoteContainer?.closest('.quote-stage');
             const newQuoteButton = document.getElementById('new-quote');
             const params = new URLSearchParams(window.location.search);
             const transitionPresets = new Set(['fade', 'soft-glow']);
@@ -327,7 +334,7 @@
             let currentTemplate = null;
             let hasRenderedQuote = false;
 
-            if (!quoteTemplates.length || !quoteContainer || !newQuoteButton) {
+            if (!quoteTemplates.length || !quoteContainer || !quoteStage || !newQuoteButton) {
                 console.error('Quote viewer could not initialize: required content or controls are missing.');
                 return;
             }
@@ -408,10 +415,22 @@
                 };
 
                 if (shouldAnimate && typeof document.startViewTransition === 'function') {
-                    document.startViewTransition(updateQuote);
+                    quoteStage.classList.add('is-transitioning');
+                    const transition = document.startViewTransition(updateQuote);
+                    transition.finished.then(
+                        () => quoteStage.classList.remove('is-transitioning'),
+                        error => {
+                            quoteStage.classList.remove('is-transitioning');
+                            console.error('Quote transition could not complete.', error);
+                        }
+                    );
                 } else {
                     if (shouldAnimate) {
+                        quoteStage.classList.add('is-transitioning');
                         anchor.classList.add('is-entering');
+                        anchor.addEventListener('animationend', () => {
+                            quoteStage.classList.remove('is-transitioning');
+                        }, { once: true });
                     }
                     updateQuote();
                 }
