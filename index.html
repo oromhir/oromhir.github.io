@@ -364,16 +364,14 @@
                 return choices[Math.floor(Math.random() * choices.length)];
             }
 
-            function updateUrl(preserveSharedQuote = false) {
+            function updateUrl() {
                 const protocol = window.location.protocol;
                 if (!['http:', 'https:', 'file:'].includes(protocol)) {
                     return;
                 }
 
                 const url = new URL(window.location.href);
-                if (!preserveSharedQuote) {
-                    url.searchParams.delete('quote');
-                }
+                url.searchParams.set('quote', getQuoteId(currentTemplate));
                 url.searchParams.delete('mode');
                 if (transitionPresets.has(requestedTransition)) {
                     url.searchParams.set('effect', quoteTransition);
@@ -387,7 +385,7 @@
                 }
             }
 
-            function renderQuote(template, preserveSharedQuote = false) {
+            function renderQuote(template) {
                 currentTemplate = template;
                 const shouldAnimate = hasRenderedQuote
                     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -417,7 +415,7 @@
 
                 const updateQuote = () => {
                     quoteContainer.replaceChildren(anchor);
-                    updateUrl(preserveSharedQuote);
+                    updateUrl();
                 };
 
                 if (shouldAnimate && typeof document.startViewTransition === 'function') {
@@ -452,7 +450,7 @@
             currentTemplate = sharedQuote || pickRandomQuote();
             document.documentElement.dataset.quoteTransition = quoteTransition;
             document.body.classList.add('common-style');
-            renderQuote(currentTemplate, Boolean(sharedQuote));
+            renderQuote(currentTemplate);
         });
     </script>
 </head>
